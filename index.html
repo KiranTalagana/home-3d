@@ -21,7 +21,10 @@
                   in feet, e.g. sofa(15.5, 12.25, NORTH, 7) = centre x, centre z,
                   facing direction, length. Change the numbers to move things.
     [TOUR]        TOUR_WAYPOINTS: camera positions [x, z] + look-at targets.
-    [THEMES]      colours / materials / lighting for the three styles.
+    [THEMES]      colours / materials / lighting for the styles.
+    [OUR DESIGN]  the proposed design: a blend of the architect's look (cove ceilings,
+                  marble + teak TV wall, layered lighting) and the friend's practical
+                  apartment details (arch partition, breakfast counter, arch wardrobes).
     [BATHS]       which as-built tile finish goes in which bathroom (from site photos).
 
   FINISHES toggle: "As Built" uses what is actually installed (grey marble-look floor
@@ -93,7 +96,8 @@
     <button id="bPause" hidden>Pause</button>
   </div>
   <div class="grp"><span class="cap">Style</span>
-    <button data-style="scandi" class="on">Scandinavian</button>
+    <button data-style="ours" class="on">Our Design</button>
+    <button data-style="scandi">Scandinavian</button>
     <button data-style="lux">Modern Luxury</button>
     <button data-style="family">Family Friendly</button>
   </div>
@@ -353,6 +357,19 @@ for(const k in BATHS) BM[k] = { dark:new THREE.MeshStandardMaterial({roughness:0
 // [THEMES] — colours, finishes and lighting mood per style
 // =====================================================================
 const THEMES = {
+  ours: { name:'Our Design',
+    floor:'#c79a6b', floorContrast:0.05, wall:'#f4efe6', cap:'#8f877c', trim:'#fbf9f5', doorLeaf:'#4a2e21', mainDoor:'#7b4a29',
+    cabinet:'#93a88f', cabinetUp:'#e2dcd1', counter:'#1d1d20', counterMarble:false, handle:'#c9a65a', handleMetal:0.55,
+    wood:'#8e6646', woodDark:'#563726', wardrobe:'#e2dcd1', legs:'#563726',
+    fabric:'#cfc6b8', fabric2:'#8fa88f', fabric3:'#e6dccb', headboard:'#cbbfae',
+    stone:'#f1eee9', stoneMarble:true, metal:'#b8954a', metalness:0.9, metalRough:0.32,
+    rug:['lux','#e8e1d5','#8a6d50','#b8954a'], rugSoft:['soft','#e3dbcd','#c9bca8'],
+    bedding:'#f7f4ef', bedding2:'#a7b8a0', curtain:'#ebe3d6', ceramic:'#f4f1ec', ceramic2:'#b8954a',
+    tile:'#e7e3dc', grout:'#cfc8bd', deck:'#a8835e', utilTile:'#dedad3', pot:'#d9cfc1', leaf:'#55764a',
+    shade:'#f6ead6', frame:'#2b2b2b', plinth:'#cfcac2', ground:'#c9d0c8', fridge:'#cfd2d4',
+    art:['#efe7da','#93a88f','#a8703f','#2f3b36','#d9c4a3'],
+    day:{ sun:'#fff0d8', sunI:3.0, sky:'#eef2f6', gnd:'#d8c7ab', hemiI:1.05, bg:'#e2e4e2', exp:1.0 },
+    eve:{ sun:'#ff9a55', sunI:0.3, sky:'#252f48', gnd:'#33261c', hemiI:0.14, bg:'#13171f', lamp:'#ffbd7a', lampI:28, exp:1.08 } },
   scandi: { name:'Scandinavian',
     floor:'#d9b98d', floorContrast:0.06, wall:'#f3efe8', cap:'#9a948a', trim:'#fbfaf7', doorLeaf:'#efe9df', mainDoor:'#b88d60',
     cabinet:'#a9bb9f', counter:'#efebe4', counterMarble:false, handle:'#2b2b2b', handleMetal:0.5,
@@ -393,8 +410,9 @@ const THEMES = {
     day:{ sun:'#fff6e8', sunI:3.2, sky:'#eef6ff', gnd:'#e2cfa8', hemiI:1.2, bg:'#e3edf1', exp:1.02 },
     eve:{ sun:'#ffa765', sunI:0.4, sky:'#2e3a58', gnd:'#3d2f24', hemiI:0.2, bg:'#1a2030', lamp:'#ffc27d', lampI:38, exp:1.15 } },
 };
-let STYLE = 'scandi', LIGHT = 'day', KITCHEN = 'counter', FINISH = 'asbuilt';
+let STYLE = 'ours', LIGHT = 'day', KITCHEN = 'counter', FINISH = 'asbuilt';
 const STYLE_PARAMS = {   // furniture silhouettes per style
+  ours:   { r:0.05, sofaD:3.1, seatH:1.38, backH:2.45, armW:0.45, armUp:0.4, legH:0.3, legs:true },
   scandi: { r:0.07, sofaD:3.0, seatH:1.45, backH:2.65, armW:0.55, armUp:0.55, legH:0.42, legs:true },
   lux:    { r:0.025, sofaD:3.2, seatH:1.3, backH:2.3, armW:0.38, armUp:0.32, legH:0.34, legs:true },
   family: { r:0.3,  sofaD:3.2, seatH:1.5, backH:2.85, armW:0.85, armUp:0.62, legH:0.12, legs:false },
@@ -405,9 +423,11 @@ let ST = STYLE_PARAMS[STYLE];
 const M = {};
 ['floor','tile','deck','utilTile','wall','cap','trim','doorLeaf','mainDoor','cabinet','counter','handle','wood','woodDark',
  'wardrobe','legs','fabric','fabric2','fabric3','headboard','stone','metal','rug','rugSoft','bedding','bedding2','curtain',
- 'ceramic','ceramic2','pot','leaf','frame','plinth','ground','fridge','art','seam','ceiling','skirt','doorFrame','bathFrame','dado'].forEach(k=>M[k]=new THREE.MeshStandardMaterial({roughness:0.8}));
+ 'ceramic','ceramic2','pot','leaf','frame','plinth','ground','fridge','art','seam','ceiling','skirt','doorFrame','bathFrame','dado','cabinetUp'].forEach(k=>M[k]=new THREE.MeshStandardMaterial({roughness:0.8}));
 M.curtain.side = THREE.DoubleSide; M.curtain.roughness = 0.95;
 M.shade = new THREE.MeshStandardMaterial({ roughness:0.9, emissive:new THREE.Color('#ffb86e'), emissiveIntensity:0, side:THREE.DoubleSide });
+M.cove  = new THREE.MeshStandardMaterial({ color:'#fff3df', emissive:new THREE.Color('#ffc887'), emissiveIntensity:0.9 });   // LED coves / strips
+M.frost = new THREE.MeshStandardMaterial({ color:'#f4f1ea', roughness:0.6, transparent:true, opacity:0.55, depthWrite:false });
 M.bulb  = new THREE.MeshStandardMaterial({ color:'#fff7e8', emissive:new THREE.Color('#ffd9a0'), emissiveIntensity:0 });
 M.glass = new THREE.MeshStandardMaterial({ color:'#cfe3ea', roughness:0.05, metalness:0.1, transparent:true, opacity:0.22, depthWrite:false });
 M.mirror= new THREE.MeshStandardMaterial({ color:'#c9d6dc', roughness:0.08, metalness:0.35 });
@@ -444,7 +464,7 @@ function applyTheme(){
   setMat(M.utilTile,'#ffffff',0.6); M.utilTile.map=X.utilTile;
   setMat(M.wall,T.wall,0.92); setMat(M.cap,T.cap,0.9); setMat(M.trim,T.trim,0.6); setMat(M.ceiling,'#fbf8f3',0.95); M.ceiling.emissive.set('#fbf6ee');
   setMat(M.doorLeaf,T.doorLeaf,0.55); setMat(M.mainDoor,T.mainDoor,0.5);
-  setMat(M.cabinet,T.cabinet, STYLE==='lux'?0.35:0.6);
+  setMat(M.cabinet,T.cabinet, STYLE==='lux'?0.35:0.6); setMat(M.cabinetUp,T.cabinetUp||T.cabinet, STYLE==='lux'?0.35:0.55);
   setMat(M.counter, T.counterMarble?'#ffffff':T.counter, T.counterMarble?0.18:0.35); M.counter.map = T.counterMarble?X.marble:null;
   setMat(M.stone, T.stoneMarble?'#ffffff':T.stone, T.stoneMarble?0.15:0.55); M.stone.map = T.stoneMarble?X.marble:null;
   setMat(M.handle,T.handle,0.35,T.handleMetal);
@@ -751,6 +771,7 @@ function applyLighting(){
   for(const p of lamps){ p.color.set(T.eve.lamp); p.intensity = on ? T.eve.lampI*(p.userData.k||1) : 0; }
   M.shade.emissive.set(T.eve.lamp); M.shade.emissiveIntensity = on?0.9:0;
   M.bulb.emissiveIntensity = on?2.2:0;
+  M.cove.emissiveIntensity = on?2.6:0.9;
   M.ceiling.emissiveIntensity = on?0.02:0.42;   // fakes daylight bounce onto the ceiling
   SHINY().forEach(m=>m.envMapIntensity = on?0.25:0.8);
   M.floor.envMapIntensity = on?0.1:0.3;
@@ -786,16 +807,17 @@ function inset(face,R,amt){ const [x0,z0,x1,z1]=R; return face==='n'?[x0,z0+amt,
 function outset(face,R,amt){ return inset(face,R,-amt); }
 
 // ---------- living ----------
-function sofa(cx,cz,rot,L){
+function sofa(cx,cz,rot,L,fab){
+  const F=fab||M.fabric;
   const g=new THREE.Group(), D=ST.sofaD, sh=ST.seatH, bh=ST.backH, aw=ST.armW, r=ST.r, lh=ST.legH, hx=L/2, hz=D/2;
-  rbox(g,-hx,lh,-hz,hx,sh-0.42,hz,r,M.fabric);
-  rbox(g,-hx,lh,-hz,-hx+aw,sh+ST.armUp,hz,r*1.3,M.fabric);
-  rbox(g,hx-aw,lh,-hz,hx,sh+ST.armUp,hz,r*1.3,M.fabric);
-  rbox(g,-hx+aw-0.02,sh-0.45,-hz,hx-aw+0.02,bh,-hz+0.6,r,M.fabric);
+  rbox(g,-hx,lh,-hz,hx,sh-0.42,hz,r,F);
+  rbox(g,-hx,lh,-hz,-hx+aw,sh+ST.armUp,hz,r*1.3,F);
+  rbox(g,hx-aw,lh,-hz,hx,sh+ST.armUp,hz,r*1.3,F);
+  rbox(g,-hx+aw-0.02,sh-0.45,-hz,hx-aw+0.02,bh,-hz+0.6,r,F);
   const n=L>5.5?3:2, sw=(L-2*aw)/n;
   for(let i=0;i<n;i++){ const x0=-hx+aw+i*sw+0.03;
-    rbox(g,x0,sh-0.45,-hz+0.6,x0+sw-0.06,sh,hz-0.04,r+0.06,M.fabric);
-    if(STYLE!=='lux') rbox(g,x0,sh,-hz+0.45,x0+sw-0.06,bh-0.05,-hz+1.05,r+0.12,M.fabric); }
+    rbox(g,x0,sh-0.45,-hz+0.6,x0+sw-0.06,sh,hz-0.04,r+0.06,F);
+    if(STYLE!=='lux') rbox(g,x0,sh,-hz+0.45,x0+sw-0.06,bh-0.05,-hz+1.05,r+0.12,F); }
   for(const sx of [-1,1]){ const p=rbox(g,sx*(hx-aw-0.85)-0.6,sh-0.05,-hz+0.8,sx*(hx-aw-0.85)+0.6,sh+1.05,-hz+1.15,0.14,M.fabric2);
     p.rotation.x=-0.22; p.rotation.y=sx*0.15; }
   if(ST.legs) for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*(hx-0.25),0,sz*(hz-0.25),0.06,STYLE==='lux'?0.03:0.045,lh,M.legs,10);
@@ -805,13 +827,13 @@ function sofa(cx,cz,rot,L){
 function coffeeTable(cx,cz,w,d){
   const g=new THREE.Group();
   if(STYLE==='family'){ oval(g,0,0.08,0,w,1.22,d,M.wood); oval(g,0,0,0,w-0.3,0.1,d-0.3,M.woodDark); }
-  else if(STYLE==='lux'){ box(g,-w/2,1.12,-d/2,w/2,1.25,d/2,M.stone);
+  else if(STYLE==='lux'||STYLE==='ours'){ box(g,-w/2,1.12,-d/2,w/2,1.25,d/2,M.stone);
     for(const sx of [-1,1]) { box(g,sx*w/2-0.04*sx-0.03,0,-d/2+0.05,sx*w/2-0.04*sx+0.03,1.12,d/2-0.05,M.metal); }
     box(g,-w/2+0.05,0,-0.03,w/2-0.05,0.05,0.03,M.metal); }
   else { rbox(g,-w/2,1.25,-d/2,w/2,1.4,d/2,0.04,M.wood); box(g,-w/2+0.25,0.35,-d/2+0.25,w/2-0.25,0.42,d/2-0.25,M.wood);
     for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*(w/2-0.25),0,sz*(d/2-0.25),0.07,0.05,1.25,M.wood,10); }
   place(g,cx,cz,0); colPiece(cx,cz,w,d,0);
-  const top = STYLE==='lux'?1.25: STYLE==='family'?1.3:1.4;
+  const top = (STYLE==='lux'||STYLE==='ours')?1.25: STYLE==='family'?1.3:1.4;
   books(FG, cx-1.2, top, cz-0.3, 'x', 3, 0.9); vase(FG, cx+0.9, top, cz, 0.6);
   return top;
 }
@@ -833,7 +855,7 @@ function tvWall(x0,x1){   // console + wall TV on the north wall of the living r
 function sideTable(cx,cz,withLamp=true){
   const g=new THREE.Group();
   if(STYLE==='family') oval(g,0,0,0,1.3,1.9,1.3,M.wood);
-  else if(STYLE==='lux'){ cyl(g,0,1.8,0,0.65,0.65,0.1,M.stone,32); cyl(g,0,0,0,0.08,0.08,1.8,M.metal,12); cyl(g,0,0,0,0.45,0.45,0.06,M.metal,24); }
+  else if(STYLE==='lux'||STYLE==='ours'){ cyl(g,0,1.8,0,0.65,0.65,0.1,M.stone,32); cyl(g,0,0,0,0.08,0.08,1.8,M.metal,12); cyl(g,0,0,0,0.45,0.45,0.06,M.metal,24); }
   else { cyl(g,0,1.82,0,0.62,0.62,0.08,M.wood,28); for(let i=0;i<3;i++){ const a=i*2.094; const l=cyl(g,Math.cos(a)*0.4,0,Math.sin(a)*0.4,0.04,0.04,1.82,M.wood,8); } }
   place(g,cx,cz,0); colPiece(cx,cz,1.3,1.3,0);
   if(withLamp) tableLamp(cx,1.9,cz,1.0,true);
@@ -900,7 +922,7 @@ function diningTable(cx,cz){
   const w=6, d=3, top=2.5, g=new THREE.Group();
   if(STYLE==='family'){ box(g,-1.5,top-0.16,-d/2,1.5,top,d/2,M.wood); for(const sx of [-1,1]) cyl(g,sx*1.5,top-0.16,0,1.5,1.5,0.16,M.wood,40);
     for(const sx of [-1,1]) { cyl(g,sx*1.6,0,0,0.22,0.3,top-0.16,M.wood,16); cyl(g,sx*1.6,0,0,0.7,0.7,0.06,M.wood,24); } }
-  else if(STYLE==='lux'){ box(g,-w/2,top-0.12,-d/2,w/2,top,d/2,M.stone);
+  else if(STYLE==='lux'||STYLE==='ours'){ box(g,-w/2,top-0.12,-d/2,w/2,top,d/2,M.stone);
     for(const sx of [-1,1]){ box(g,sx*1.7-0.45,0,-0.5,sx*1.7+0.45,top-0.12,0.5,M.woodDark); box(g,sx*1.7-0.47,top-0.3,-0.52,sx*1.7+0.47,top-0.24,0.52,M.metal); } }
   else { rbox(g,-w/2,top-0.15,-d/2,w/2,top,d/2,0.05,M.wood);
     for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*(w/2-0.35),0,sz*(d/2-0.3),0.09,0.06,top-0.15,M.wood,10); }
@@ -913,11 +935,19 @@ function diningTable(cx,cz){
     if(STYLE==='lux'){ const s=sph(FG,x,6.4,cz,0.75,M.metal,1,0.55,1,24); }
     else if(STYLE==='family'){ sph(FG,x,6.4,cz,0.6,M.shade,1,1,1,20).castShadow=false; }
     else { const c=cyl(FG,x,6.1,cz,0.2,0.85,0.55,M.shade,24,false); } };
-  pend(cx-1.4); pend(cx+1.4); lamp(FG,cx,5.8,cz,1.1,24);
+  if(STYLE==='ours'){   // architect-style ring chandelier
+    const ringG=(r)=>geo('ring'+r,()=>new THREE.TorusGeometry(r,0.05,8,48));
+    [[1.05,6.5,0.0],[0.75,6.15,0.35],[0.5,5.85,-0.3]].forEach(([r,y,dx],i)=>{ const m=new THREE.Mesh(ringG(r), i%2?M.metal:M.cove); m.rotation.x=Math.PI/2+(i-1)*0.18; m.position.set(cx+dx,y,cz); FG.add(m);
+      cyl(FG,cx+dx,y,cz,0.008,0.008,CEILING-y,M.black,4,false); });
+  } else { pend(cx-1.4); pend(cx+1.4); }
+  lamp(FG,cx,5.8,cz,1.1,24);
 }
 function chair(cx,cz,rot){
   const g=new THREE.Group(), r=ST.r;
-  if(STYLE==='lux'){ for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*0.6,0,sz*0.6,0.035,0.025,1.5,M.metal,8);
+  if(STYLE==='ours'){ for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*0.6,0,sz*0.6,0.05,0.035,1.5,M.woodDark,8);
+    rbox(g,-0.75,1.45,-0.75,0.75,1.84,0.75,0.08,M.fabric3); rbox(g,-0.7,1.8,-0.8,0.7,3.55,-0.56,0.12,M.fabric3);
+    box(g,-0.78,1.6,-0.84,-0.7,3.6,-0.76,M.woodDark); box(g,0.7,1.6,-0.84,0.78,3.6,-0.76,M.woodDark); box(g,-0.78,3.55,-0.84,0.78,3.63,-0.76,M.woodDark); }
+  else if(STYLE==='lux'){ for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*0.6,0,sz*0.6,0.035,0.025,1.5,M.metal,8);
     rbox(g,-0.75,1.45,-0.75,0.75,1.85,0.75,0.06,M.fabric3); rbox(g,-0.72,1.8,-0.78,0.72,3.5,-0.55,0.06,M.fabric3); }
   else if(STYLE==='family'){ for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*0.55,0,sz*0.55,0.09,0.09,1.5,M.wood,10);
     rbox(g,-0.75,1.45,-0.75,0.75,1.75,0.72,0.14,M.fabric2); rbox(g,-0.72,1.7,-0.75,0.72,3.0,-0.5,0.12,M.fabric2); }
@@ -930,7 +960,7 @@ function chair(cx,cz,rot){
 // ---------- bedrooms ----------
 function bed(cx,cz,rot,W,L,hbMax=2.75){
   const g=new THREE.Group(), r=ST.r, fh = STYLE==='lux'?0.95: STYLE==='family'?1.05:1.0;
-  rbox(g,-W/2-0.12,0.25,-L/2,W/2+0.12,fh,L/2+0.08,r, STYLE==='lux'?M.headboard:M.wood);
+  rbox(g,-W/2-0.12,0.25,-L/2,W/2+0.12,fh,L/2+0.08,r, (STYLE==='lux'||STYLE==='ours')?M.headboard:M.wood);
   if(STYLE!=='family') for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,sx*(W/2-0.1),0,sz*(L/2-0.15),0.07,0.05,0.25,M.legs,8);
   else rbox(g,-W/2,0,-L/2+0.1,W/2,0.26,L/2,0.05,M.wood);
   rbox(g,-W/2,fh,-L/2+0.2,W/2,fh+0.8,L/2,0.12,M.bedding);
@@ -939,8 +969,8 @@ function bed(cx,cz,rot,W,L,hbMax=2.75){
   const np = W>4.8?2:2, pw=(W-0.5)/np;
   for(let i=0;i<np;i++){ const x0=-W/2+0.25+i*pw; const p=rbox(g,x0+0.05,fh+0.8,-L/2+0.35,x0+pw-0.05,fh+1.25,-L/2+1.35,0.18,M.bedding); p.rotation.x=-0.2; }
   rbox(g,-0.7,fh+0.82,-L/2+1.0,0.7,fh+1.25,-L/2+1.35,0.15,M.fabric2).rotation.x=-0.15;
-  const hb = Math.min(hbMax, STYLE==='lux'?4.2:STYLE==='family'?3.3:3.0);
-  if(STYLE==='lux'){ rbox(g,-W/2-0.5,0,-L/2-0.3,W/2+0.5,hb,-L/2,0.04,M.headboard);
+  const hb = Math.min(hbMax, STYLE==='lux'?4.2:STYLE==='ours'?4.0:STYLE==='family'?3.3:3.0);
+  if(STYLE==='lux'||STYLE==='ours'){ rbox(g,-W/2-0.5,0,-L/2-0.3,W/2+0.5,hb,-L/2,0.04,M.headboard);
     for(let x=-W/2-0.2; x<W/2+0.3; x+=0.45) box(g,x-0.015,0.3,-L/2-0.005,x+0.015,hb-0.15,-L/2+0.01,M.seam); }
   else if(STYLE==='family') rbox(g,-W/2-0.25,0,-L/2-0.35,W/2+0.25,hb,-L/2,0.3,M.headboard);
   else { box(g,-W/2-0.2,0,-L/2-0.25,W/2+0.2,0.6,-L/2,M.wood);
@@ -984,7 +1014,7 @@ function baseRun(R,face){
   doorFronts(face,R,0.4,2.78,1.75,STYLE==='lux'?'h':'v',2.3);
   addCol(furnCols,x0,z0,x1,z1);
 }
-function upperRun(R,face,y0,y1){ const [x0,z0,x1,z1]=R; box(FG,x0,y0,z0,x1,y1,z1,M.cabinet); doorFronts(face,R,y0+0.05,y1-0.05,1.75,'v',y0+0.45); }
+function upperRun(R,face,y0,y1){ const [x0,z0,x1,z1]=R; box(FG,x0,y0,z0,x1,y1,z1,M.cabinetUp); doorFronts(face,R,y0+0.05,y1-0.05,1.75,'v',y0+0.45); }
 function tallRun(R,face){ const [x0,z0,x1,z1]=R; box(FG,x0,0,z0,x1,CEILING,z1,M.cabinet); const toe=inset(face,R,0.2); box(FG,toe[0],0,toe[1],toe[2],0.35,toe[3],M.seam);
   doorFronts(face,R,0.4,6.4,1.5,'v',3.6); doorFronts(face,R,6.45,CEILING-0.05,1.5,'v',6.85); addCol(furnCols,x0,z0,x1,z1); }
 function fridge(R){ const [x0,z0,x1,z1]=R; rbox(FG,x0,0,z0,x1,6.2,z1,0.06,M.fridge); box(FG,x0+0.05,4.2,z0-0.01,x1-0.05,4.23,z0+0.01,M.seam);
@@ -1117,6 +1147,157 @@ function utilityStore(){
   cyl(CF,57.0,CEILING-0.05,10.0,0.3,0.3,0.04,M.bulb,16,false);
 }
 
+// =====================================================================
+// [OUR DESIGN] — pieces used only by the "Our Design" style
+// =====================================================================
+const OURS = { sage:'#93a88f', sageDark:'#7d937a', greige:'#ddd6cb', blueGrey:'#a3b4b5', white:'#f3f0ea', stool:'#c8b4a3' };
+function slats(face,R,a0,a1,y0,y1,step,w,depth,m){ for(let p=a0+step/2; p<a1-0.01; p+=step) faceBox(face,R,p-w/2,p+w/2,y0,y1,0,depth,m); }
+function archInlay(face,R,ac,w,y0,yTop,m){   // flat arch shape (rectangle + half-disc) on a cabinet front
+  faceBox(face,R,ac-w/2,ac+w/2,y0,yTop-w/2,0,0.02,m);
+  const d=cyl(FG,0,0,0,w/2,w/2,0.02,m,32,false), [x0,z0,x1,z1]=R;
+  if(face==='n'||face==='s'){ d.rotation.x=Math.PI/2; d.position.set(ac,yTop-w/2,face==='n'?z0-0.01:z1+0.01); }
+  else { d.rotation.z=Math.PI/2; d.position.set(face==='w'?x0-0.01:x1+0.01,yTop-w/2,ac); }
+}
+// wardrobes run up to the ceiling with a loft; kind: 'master' (sage + fluted base + brass strip), 'guest' (sliding, teak centre panel), 'child' (white + sage arches)
+function wardrobeOurs(R,face,kind){
+  const [x0,z0,x1,z1]=R, [A0,A1]=alongOf(face,R), loftY=7.4, top=CEILING-0.02;
+  const body = kind==='master'?mat(OURS.sage,0.55) : kind==='guest'?mat(OURS.blueGrey,0.45) : mat(OURS.white,0.5);
+  const loft = kind==='master'?M.wood : kind==='guest'?mat(OURS.greige,0.5) : mat(OURS.white,0.5);
+  box(FG,x0,0.15,z0,x1,loftY,z1,body); box(FG,x0,loftY,z0,x1,top,z1,loft);
+  faceBox(face,R,A0,A1,0,0.15,-0.08,0,M.seam);
+  faceBox(face,R,A0,A1,loftY-0.012,loftY+0.012,-0.005,0.008,M.seam);
+  const n=Math.max(2,Math.round((A1-A0)/1.75)), w=(A1-A0)/n;
+  for(let i=1;i<n;i++) faceBox(face,R,A0+i*w-0.012,A0+i*w+0.012,loftY,top,-0.005,0.008,M.seam);
+  if(kind==='guest'){
+    const L=A1-A0, c0=A0+L*0.39, c1=A0+L*0.61;
+    faceBox(face,R,c0,c1,0.27,loftY-0.12,0,0.04,M.wood);
+    faceBox(face,R,A0,A0+0.12,0.15,loftY,0,0.05,M.wood); faceBox(face,R,A1-0.12,A1,0.15,loftY,0,0.05,M.wood);
+    faceBox(face,R,A0,A1,loftY-0.12,loftY,0,0.05,M.wood); faceBox(face,R,A0,A1,0.15,0.27,0,0.05,M.wood);
+    for(const p of [c0-0.3,c1+0.3]) faceBox(face,R,p-0.03,p+0.03,3.0,4.6,0.04,0.09,M.black);
+  } else {
+    for(let i=1;i<n;i++) faceBox(face,R,A0+i*w-0.012,A0+i*w+0.012,0.2,loftY-0.05,-0.005,0.008,M.seam);
+    if(kind==='master'){ slats(face,R,A0,A1,0.2,3.0,0.22,0.1,0.035,mat(OURS.sageDark,0.6)); faceBox(face,R,A0,A1,3.35,3.7,0,0.03,M.handle); }
+    else for(let i=0;i+1<n;i+=2){ const ac=A0+(i+1)*w;
+      archInlay(face,R,ac,Math.min(1.5,w*0.8),0.25,4.8,mat(OURS.sage,0.55));
+      for(const sg of [-1,1]) faceBox(face,R,ac+sg*0.12-0.02,ac+sg*0.12+0.02,2.4,4.2,0.02,0.08,M.black); }
+  }
+  addCol(furnCols,x0,z0,x1,z1);
+}
+// living-room TV wall (architect): teak backing, white marble panel, sage fluted strip, floating console with LED under it
+function tvWallOurs(){
+  const R=[11.6,0,19.6,0.75];
+  faceBox('s',R,11.6,19.6,0.35,8.25,0,0.08,M.wood);
+  faceBox('s',R,12.5,18.2,2.4,7.4,0.08,0.14,M.stone);
+  slats('s',R,18.35,19.6,0.35,8.25,0.18,0.1,0.14,mat(OURS.sage,0.6));
+  faceBox('s',R,13.25,17.45,3.4,5.75,0.14,0.26,M.tv);
+  box(FG,12.0,0.9,0.83,19.2,1.75,2.4,mat(OURS.greige,0.5)); box(FG,11.95,1.75,0.83,19.25,1.85,2.45,M.wood);
+  box(FG,12.1,0.86,1.0,19.1,0.9,2.3,M.cove,false);
+  for(const x of [13.8,15.6,17.4]) box(FG,x-0.01,0.95,2.4,x+0.01,1.72,2.41,M.seam);
+  addCol(furnCols,12.0,0.75,19.2,2.4);
+  books(FG,12.4,1.85,1.6,'x',5,0.6); vase(FG,18.6,1.85,1.6,0.9);
+  lamp(FG,15.4,1.2,2.6,0.25,10);   // soft glow from the console LED in the evening
+}
+// moulded wall panels behind the sofa (friend's living room) with art in the middle
+function wainscot(){
+  const R=[10.5,14.125,20.0,14.5], tr=M.trim;
+  for(const [a0,a1] of [[10.6,13.3],[13.5,17.3],[17.5,20.0]]){
+    faceBox('n',R,a0,a1,1.2,1.32,0,0.05,tr); faceBox('n',R,a0,a1,7.2,7.32,0,0.05,tr);
+    faceBox('n',R,a0,a0+0.12,1.2,7.32,0,0.05,tr); faceBox('n',R,a1-0.12,a1,1.2,7.32,0,0.05,tr); }
+  wallArt('n',[13.9,14.125,16.9,14.125],3.7,6.6);
+}
+// entry partition beside the main door (friend's foyer): teak posts, arch frame with shelves, vertical slats
+function entryPartition(){
+  const x0=20.55, x1=20.85, za=0.9, zb=2.75;   // short screen beside the door; leaves ~3'8" clear walk-in to the living room
+  box(FG,x0,0,za,x1,7.8,za+0.2,M.wood); box(FG,x0,0,zb-0.2,x1,7.8,zb,M.wood); box(FG,x0,7.6,za,x1,7.8,zb,M.wood); box(FG,x0,0,za,x1,0.3,zb,M.wood);
+  for(const y of [2.6,4.3,6.0]) box(FG,x0-0.25,y,za+0.2,x1+0.25,y+0.08,2.55,M.wood);
+  const arch=new THREE.Mesh(geo('arch',()=>new THREE.TorusGeometry(0.62,0.07,8,24,Math.PI)),M.wood); arch.rotation.y=Math.PI/2; arch.position.set((x0+x1)/2,6.75,1.72); FG.add(shadowed(arch));
+  vase(FG,20.7,2.68,1.7,0.6); sph(FG,20.7,4.6,1.7,0.22,M.ceramic2); books(FG,20.45,6.08,1.35,'z',3,0.5,6);
+  addCol(furnCols,x0-0.25,za,x1+0.25,zb);
+}
+// breakfast counter on the open kitchen side (friend): granite top, teak louvers facing dining, LED strip, two stools + pendants
+function breakfastCounter(){
+  box(FG,38.2,0,4.0,39.5,3.2,7.6,mat(OURS.greige,0.5));
+  slats('w',[38.2,4.0,39.5,7.6],4.0,7.6,0.1,3.15,0.2,0.09,0.05,M.wood);
+  box(FG,37.6,3.2,3.9,39.6,3.35,7.7,M.counter);
+  box(FG,37.7,3.13,4.0,37.85,3.19,7.6,M.cove,false);
+  addCol(furnCols,37.6,3.9,39.6,7.7);
+  for(const z of [4.9,6.7]){ cyl(FG,37.05,2.3,z,0.55,0.5,0.18,mat(OURS.stool,0.85),24);
+    for(const [dx,dz] of [[-0.35,-0.35],[0.35,-0.35],[-0.35,0.35],[0.35,0.35]]) cyl(FG,37.05+dx,0,z+dz,0.03,0.03,2.3,M.black,6);
+    colPiece(37.05,z,1.1,1.1,0);
+    cyl(FG,38.85,6.7,z,0.01,0.01,CEILING-6.7,M.black,4,false); cyl(FG,38.85,6.35,z,0.14,0.42,0.38,M.shade,20,false); }
+  lamp(FG,38.85,6.1,5.8,0.5,14);
+}
+// crockery unit (friend): greige base, black-framed glass wall cabinets, lit glass tower at the end
+function crockeryOurs(R){
+  const [x0,z0,x1,z1]=R, xt=x1-0.95;
+  box(FG,x0,0.15,z0,xt,2.95,z1,mat(OURS.greige,0.5)); box(FG,x0-0.03,2.95,z0,xt+0.03,3.05,z1+0.04,M.counter);
+  for(let x=x0+1.15; x<xt-0.2; x+=1.15) box(FG,x-0.01,0.2,z1,x+0.01,2.9,z1+0.01,M.seam);
+  const wz=z0+1.1, wy0=4.6, wy1=7.2;
+  box(FG,x0,wy0,z0,xt,wy1,z0+0.06,M.woodDark); box(FG,x0,wy0,z0,xt,wy0+0.06,wz,M.black); box(FG,x0,wy1-0.06,z0,xt,wy1,wz,M.black);
+  for(let x=x0; x<=xt+0.01; x+=(xt-x0)/3) box(FG,x-0.04,wy0,wz-0.06,x+0.04,wy1,wz,M.black);
+  box(FG,x0+0.05,5.85,z0+0.06,xt-0.05,5.9,wz-0.08,M.white);
+  box(FG,x0+0.04,wy0+0.06,wz-0.03,xt-0.04,wy1-0.06,wz-0.01,M.glass,false);
+  box(FG,x0+0.1,wy0-0.05,z0+0.2,xt-0.1,wy0,wz-0.2,M.cove,false);
+  for(let i=0;i<5;i++){ const p=cyl(FG,x0+0.45+i*0.65,5.9,z0+0.45,0.26,0.26,0.03,M.ceramic,16); p.rotation.x=1.3; p.position.y=6.2; cyl(FG,x0+0.45+i*0.65,4.66,z0+0.6,0.1,0.07,0.35,M.glass,10,false); }
+  box(FG,xt,0,z0,x1,7.8,z0+0.06,M.woodDark); box(FG,xt,0,z0,xt+0.06,7.8,z1,M.black); box(FG,x1-0.06,0,z0,x1,7.8,z1,M.black);
+  box(FG,xt,7.74,z0,x1,7.8,z1,M.black); box(FG,xt,0,z0,x1,0.15,z1,M.black);
+  for(const y of [1.4,2.8,4.2,5.6,7.0]){ box(FG,xt+0.06,y,z0+0.06,x1-0.06,y+0.04,z1-0.05,M.glass,false); box(FG,xt+0.1,y+0.62,z0+0.08,x1-0.1,y+0.65,z0+0.2,M.cove,false); vase(FG,(xt+x1)/2,y+0.04,(z0+z1)/2,0.45); }
+  box(FG,xt+0.06,0.15,z1-0.04,x1-0.06,7.74,z1-0.02,M.glass,false);
+  addCol(furnCols,x0,z0,x1,z1);
+}
+// pooja unit (friend): teak base + frame, frosted fluted-glass doors, backlit Om
+let OM_TEX=null;
+function pujaOurs(){
+  const R=[34.375,0.75,38.625,3.5], [x0,z0,x1,z1]=R, cx=(x0+x1)/2;
+  box(FG,x0,0,z0,x1,2.6,z1,M.wood); doorFronts('s',R,0.15,2.5,1.4,'h',2.2);
+  box(FG,x0+0.12,2.6,z0,x1-0.12,7.2,z0+0.12,M.woodDark);
+  box(FG,x0,2.6,z0,x0+0.12,7.5,z1,M.wood); box(FG,x1-0.12,2.6,z0,x1,7.5,z1,M.wood); box(FG,x0,7.2,z0,x1,7.5,z1,M.wood);
+  if(!OM_TEX) OM_TEX = canvasTex(256,(g,s)=>{ g.clearRect(0,0,s,s); g.strokeStyle='#ffd58a'; g.lineWidth=6; g.beginPath(); g.arc(s/2,s/2,s*0.45,0,7); g.stroke();
+    for(let k=0;k<36;k++){ const a=k/36*6.283; g.fillStyle='#ffd58a'; g.beginPath(); g.arc(s/2+Math.cos(a)*s*0.39,s/2+Math.sin(a)*s*0.39,4,0,7); g.fill(); }
+    g.fillStyle='#ffd58a'; g.font='bold 150px "Nirmala UI","Kohinoor Devanagari","Noto Sans Devanagari",serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('ॐ',s/2,s/2+8); }, false);
+  const om=new THREE.Mesh(geo('omPlane',()=>new THREE.PlaneGeometry(1.6,1.6)), new THREE.MeshStandardMaterial({ map:OM_TEX, emissiveMap:OM_TEX, emissive:new THREE.Color('#ffc66e'), emissiveIntensity:1.2, transparent:true, color:'#ffffff' }));
+  om.position.set(cx,5.2,z0+0.14); FG.add(om);
+  for(const dx of [-0.8,0.8]) { cyl(FG,cx+dx,2.6,z0+1.2,0.12,0.18,0.12,M.ceramic2,12); sph(FG,cx+dx,2.85,z0+1.2,0.05,M.bulb); }
+  cyl(FG,cx,2.6,z0+0.9,0.25,0.3,0.6,M.ceramic2,16);
+  for(let i=0;i<7;i++) sph(FG,x0+0.6+i*0.5,7.05,z0+0.35,0.08,mat('#f39c25',0.8));
+  // frosted fluted-glass doors with teak frames
+  for(const [a0,a1] of [[x0+0.12,cx-0.02],[cx+0.02,x1-0.12]]){
+    box(FG,a0,2.65,z1-0.08,a1,7.15,z1-0.04,M.frost,false);
+    box(FG,a0,2.65,z1-0.09,a0+0.1,7.15,z1-0.02,M.wood); box(FG,a1-0.1,2.65,z1-0.09,a1,7.15,z1-0.02,M.wood);
+    box(FG,a0,2.65,z1-0.09,a1,2.75,z1-0.02,M.wood); box(FG,a0,7.05,z1-0.09,a1,7.15,z1-0.02,M.wood);
+    for(let x=a0+0.2; x<a1-0.15; x+=0.14) box(FG,x,2.75,z1-0.045,x+0.03,7.05,z1-0.035,M.white,false);
+    box(FG,(a0+a1)/2+(a0<cx?0.75:-0.75)-0.02,4.2,z1-0.02,(a0+a1)/2+(a0<cx?0.75:-0.75)+0.02,5.4,z1+0.04,M.handle); }
+  lamp(FG,cx,5.0,z0+0.9,0.35,9);
+  addCol(furnCols,x0,z0,x1,z1);
+}
+// tray ceiling (architect): perimeter drop, fluted teak band, warm cove strip, centre LED groove, downlights
+function trayCeiling(x0,z0,x1,z1,band=1.6){
+  const P=CF, y0=CEILING-0.75, Y=CEILING-0.005, mW=mat('#f8f5ef',0.95), ix0=x0+band, iz0=z0+band, ix1=x1-band, iz1=z1-band, by1=y0+0.42;
+  box(P,x0,y0,z0,x1,Y,iz0,mW,false); box(P,x0,y0,iz1,x1,Y,z1,mW,false); box(P,x0,y0,iz0,ix0,Y,iz1,mW,false); box(P,ix1,y0,iz0,x1,Y,iz1,mW,false);
+  for(let x=ix0+0.1; x<ix1-0.05; x+=0.2){ box(P,x-0.05,y0,iz0,x+0.05,by1,iz0+0.05,M.wood,false); box(P,x-0.05,y0,iz1-0.05,x+0.05,by1,iz1,M.wood,false); }
+  for(let z=iz0+0.1; z<iz1-0.05; z+=0.2){ box(P,ix0,y0,z-0.05,ix0+0.05,by1,z+0.05,M.wood,false); box(P,ix1-0.05,y0,z-0.05,ix1,by1,z+0.05,M.wood,false); }
+  box(P,ix0,by1,iz0,ix1,Y,iz0+0.02,M.cove,false); box(P,ix0,by1,iz1-0.02,ix1,Y,iz1,M.cove,false);
+  box(P,ix0,by1,iz0,ix0+0.02,Y,iz1,M.cove,false); box(P,ix1-0.02,by1,iz0,ix1,Y,iz1,M.cove,false);
+  const g=Math.min(2.2,(ix1-ix0)/4,(iz1-iz0)/4), gx0=ix0+g, gx1=ix1-g, gz0=iz0+g, gz1=iz1-g;
+  box(P,gx0,Y-0.012,gz0,gx1,Y,gz0+0.08,M.cove,false); box(P,gx0,Y-0.012,gz1-0.08,gx1,Y,gz1,M.cove,false);
+  box(P,gx0,Y-0.012,gz0,gx0+0.08,Y,gz1,M.cove,false); box(P,gx1-0.08,Y-0.012,gz0,gx1,Y,gz1,M.cove,false);
+  const dl=(x,z)=>cyl(P,x,y0-0.012,z,0.15,0.15,0.015,M.bulb,12,false);
+  for(let x=x0+band/2+1.5; x<x1-band/2-1; x+=3.4){ dl(x,z0+band/2); dl(x,z1-band/2); }
+  for(let z=z0+band/2+2.5; z<z1-band/2-2; z+=3.4){ dl(x0+band/2,z); dl(x1-band/2,z); }
+}
+// two linear LED grooves (friend's bedrooms)
+function linearGrooves(x0,z0,x1,z1){ const Y=CEILING-0.005, zm=(z0+z1)/2;
+  for(const dz of [-1.2,1.2]) box(CF,x0+1.5,Y-0.012,zm+dz-0.04,x1-1.5,Y,zm+dz+0.04,M.cove,false); }
+function decorateOurs(){
+  trayCeiling(7.5,0.75,20.45,14.125);            // living (stops at the beam on the lobby line)
+  trayCeiling(21.0,0.75,38.625,14.125,1.5);      // dining
+  trayCeiling(39.25,14.5,55.25,26.0,1.5);        // master bedroom
+  linearGrooves(26.125,14.5,38.625,26.0); linearGrooves(7.5,14.5,20.5,26.0);
+  lamp(FG,14.0,8.2,7.4,0.55,24); lamp(FG,47.2,8.2,20.2,0.45,22);
+  entryPartition(); wainscot(); breakfastCounter();
+  sph(FG,11.7,0.55,8.4,0.85,mat(OURS.sage,0.95),1,0.65,1,24); colPiece(11.7,8.4,1.6,1.6,0);   // sage pouf (architect accent)
+}
+
 // ---------- assemble ----------
 function buildFurniture(){
   // dispose previous furniture group (geometries are cached & shared, so only the group is dropped)
@@ -1124,21 +1305,21 @@ function buildFurniture(){
   FG = new THREE.Group(); scene.add(FG); CF = new THREE.Group(); FG.add(CF);
 
   // LIVING ROOM — TV on north wall, sofa facing it, loveseat facing west, main walkway x≈21–25.7 kept clear
-  tvWall(11.5,19.5);
+  if(STYLE==='ours') tvWallOurs(); else tvWall(11.5,19.5);
   rug(10.5,4.0,20.5,12.25, M.rug, STYLE==='family'?'oval':'rect');
   sofa(15.5,12.25,NORTH,7);
   coffeeTable(15.25,7.1, 4.5, STYLE==='family'?2.6:2.25);
-  sofa(19.6,7.0,WEST,5);                          // loveseat
+  if(STYLE==='ours') sofa(19.6,8.0,WEST,3.2,mat('#8f4f34',0.85));   // rust accent armchair (keeps the walk-in from the foyer clear)
+  else sofa(19.6,7.0,WEST,5);                     // loveseat
   sideTable(20.2,11.6,true);
   floorLamp(11.0,12.9);
-  plant(8.7,13.1,'tall',1); plant(20.4,1.6,'med',2);
-  wallArt('n',[13.0,14.125,18.0,14.125],4.0,6.6);   // over the sofa (on the south wall, facing north)
+  plant(8.7,13.1,'tall',1);
+  if(STYLE==='ours') decorateOurs(); else { plant(20.4,1.6,'med',2); wallArt('n',[13.0,14.125,18.0,14.125],4.0,6.6); }   // over the sofa (on the south wall, facing north)
 
   // DINING — 6-seater, crockery unit, puja nook (in line with the kept pillar)
   rug(25.9,3.9,33.6,11.6,M.rugSoft);
   diningTable(29.75,7.75);
-  crockery([29.75,0.75,34.25,2.0]);
-  puja();
+  if(STYLE==='ours'){ crockeryOurs([29.75,0.75,34.25,2.0]); pujaOurs(); } else { crockery([29.75,0.75,34.25,2.0]); puja(); }
 
   // KITCHEN + UTILITY + STORE
   kitchen(); utilityStore();
@@ -1149,7 +1330,7 @@ function buildFurniture(){
   // CHILD'S BEDROOM — bed head on south wall between the two windows, wardrobe on east wall
   bed(13.1,22.48,NORTH,4.5,6.5);
   nightstand(9.95,25.2,'low',true); nightstand(16.25,25.2,'low',false);
-  wardrobe([18.75,19.0,20.5,26.0],'w');
+  if(STYLE==='ours') wardrobeOurs([18.75,19.0,20.5,26.0],'w','child'); else wardrobe([18.75,19.0,20.5,26.0],'w');
   rug(9.3,18.3,16.9,24.3,M.rugSoft);
   if(STYLE==='family') playCorner();
   else { desk([7.5,15.2,9.6,18.4],'e'); chairAt(10.35,16.8,WEST); }
@@ -1157,19 +1338,19 @@ function buildFurniture(){
   // GUEST BEDROOM — bed head on north wall, wardrobe along south wall (window left clear)
   bed(34.0,18.02,SOUTH,5,6.5,4.2);
   nightstand(30.5,15.25,'lamp',true); nightstand(37.45,15.25,'lamp',false);
-  wardrobe([31.0,24.4,38.4,26.0],'n');
+  if(STYLE==='ours') wardrobeOurs([31.0,24.4,38.4,26.0],'n','guest'); else wardrobe([31.0,24.4,38.4,26.0],'n');
   rug(30.0,17.2,38.0,23.2,M.rug, STYLE==='family'?'oval':'rect');
 
   // MASTER BEDROOM — bed head on south wall, wardrobe + study table on east wall
   bed(47.25,22.355,NORTH,5.5,6.75);
   nightstand(43.6,25.2,'books',false); nightstand(50.9,25.2,'lamp',true);
-  wardrobe([53.5,19.0,55.25,26.0],'w');
+  if(STYLE==='ours') wardrobeOurs([53.5,19.0,55.25,26.0],'w','master'); else wardrobe([53.5,19.0,55.25,26.0],'w');
   desk([53.25,15.0,55.25,18.5],'w'); chairAt(52.35,16.75,EAST);
   rug(42.6,17.2,52.2,24.6,M.rug, STYLE==='family'?'oval':'rect');
   plant(52.5,25.3,'small',4);
 
   bathrooms();
-  instancify(FG, CF);
+  instancify(CF); instancify(FG, CF);
   applyLighting();
 }
 function chairAt(cx,cz,rot){ chair(cx,cz,rot); }
@@ -1214,7 +1395,7 @@ buildFurniture();
 let mode='orbit', tween=null;
 const PRESETS = {
   doll:   { pos:new THREE.Vector3(30.1, 47, 40),  target:new THREE.Vector3(30.1, 0, 11.6) },
-  living: { pos:new THREE.Vector3(21.2, 5.7, 2.9), target:new THREE.Vector3(12.5, 2.4, 10.8) },
+  living: { pos:new THREE.Vector3(24.6, 5.6, 12.4), target:new THREE.Vector3(13.0, 3.0, 4.6) },
 };
 const ui = id=>document.getElementById(id);
 const hud = ui('roomHud'), hudRoom = ui('hudRoom'), hudMode = ui('hudMode');
@@ -1295,7 +1476,7 @@ cvs.addEventListener('dblclick', ()=>{ if(mode==='walk' && cvs.requestPointerLoc
 // ---------- [TOUR] waypoints: p = [x, z] camera position at eye height, look = [x, y, z] ----------
 const TOUR_WAYPOINTS = [
   { p:[22.6, 2.6],  look:[15, 4.2, 9] },      // entrance
-  { p:[19.5, 3.4],  look:[13, 3.2, 8] },      // living room
+  { p:[19.5, 3.8],  look:[13, 3.2, 8] },      // living room
   { p:[13.0, 4.0],  look:[2.5, 4.0, 7.5] },   // looking out to the balcony
   { p:[17.5, 3.5],  look:[25, 4.0, 12] },     // turn back
   { p:[23.0, 6.5],  look:[23.3, 4.5, 16] },
@@ -1313,6 +1494,7 @@ const TOUR_WAYPOINTS = [
   { p:[29.4, 17.5], look:[28.4, 4.8, 12] },   // turn
   { p:[28.6, 12.4], look:[34, 4.2, 8] },
   { p:[34.0, 10.6], look:[44, 4.0, 5] },      // dining → kitchen
+  { p:[39.9, 8.5],  look:[47, 3.8, 4] },      // past the breakfast counter
   { p:[41.0, 5.0],  look:[50, 3.6, 2.6] },    // kitchen
   { p:[41.2, 8.0],  look:[41, 4.6, 16] },
   { p:[41.0, 12.0], look:[41, 4.6, 20] },     // passage

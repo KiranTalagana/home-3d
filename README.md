@@ -5,7 +5,7 @@ An interactive 3D model of a 3-bedroom apartment, built from the floor plan and 
 **Live:** https://kirantalagana.github.io/home-3d/
 
 - **Views:** Dollhouse (from above), Living Room, Walk (arrow keys / WASD, drag to look), and a ~30-second guided Tour
-- **Styles:** Scandinavian, Modern Luxury, Family Friendly
+- **Styles:** Our Design (the proposed design, blending the architect's look with practical apartment ideas), Scandinavian, Modern Luxury, Family Friendly
 - **Finishes:** As Built (the installed floor, bathroom tiles, doors) or Style Concept
 - **Lighting:** Daylight or Warm Evening
 - **Kitchen:** counter with cupboards to the ceiling, or a tall pantry
